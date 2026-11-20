@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The new-tab Options button is much fainter until you point at it. The embedded page can hide it by posting `{ type: 'supern-page-tools', hidden: true }` (only messages from the frame, at the new-tab URL's origin, count).
+
 ## 2026-11-20 (v0.13.1)
 
 - Links in the embedded new-tab page open in the current tab when clicked. The iframe sandbox now allows top-level navigation on a user click, so apps that refuse framing (`frame-ancestors 'none'`) load instead of failing inside the frame.

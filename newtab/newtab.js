@@ -21,10 +21,16 @@
           "allow-top-navigation-by-user-activation",
           "allow-storage-access-by-user-activation",
         ].join(" "));
+        // The page can hide the Options button, for example in a quiet mode.
+        const tools = document.querySelector("#page-tools");
+        window.addEventListener("message", (event) => {
+          if (event.source !== frame.contentWindow || event.origin !== url.origin) return;
+          if (event.data?.type === "supern-page-tools") tools.hidden = event.data.hidden === true;
+        });
         frame.src = url.href;
         document.body.appendChild(frame);
         document.querySelector("#open-directly").href = url.href;
-        document.querySelector("#page-tools").hidden = false;
+        tools.hidden = false;
         return;
       }
     }
