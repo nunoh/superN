@@ -1,0 +1,4 @@
+/* Hide the SuperN extension box (icon and label) in the address bar. */
+#identity-box.extensionPage:has(#identity-icon-label[value="Extension (SuperN)"]) {
+  display: none !important;
+}
