@@ -12,7 +12,7 @@ const setup = `One-time setup in Firefox's default-release profile:
     devtools.debugger.remote-enabled = true
     devtools.chrome.enabled = true
     devtools.debugger.force-local = true (keep debugging local)
-  Then quit Firefox completely and run npm run dev:default.
+  Then quit Firefox completely and run pnpm run dev:default.
   Accept Firefox's debugging connection prompt when it appears.
 
 After setup, this command loads the working tree and reloads on save.

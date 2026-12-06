@@ -1,8 +1,8 @@
 // One-command release: bump, changelog, commit, tag, sign, install, push.
 //
-//   npm run release           → patch
-//   npm run release minor     → 0.11.0 → 0.12.0
-//   npm run release 1.0.0     → explicit version
+//   pnpm run release           → patch
+//   pnpm run release minor     → 0.11.0 → 0.12.0
+//   pnpm run release 1.0.0     → explicit version
 //
 // The Infisical domain is deliberately not hardcoded: this repository is
 // public. Put INFISICAL_DOMAIN in .env (gitignored) or the environment. The
@@ -92,7 +92,7 @@ writeFileSync(
   changelog.replace("## Unreleased", `## ${today} (v${version})`)
 );
 
-run("npm", ["run", "verify"]);
+run("pnpm", ["run", "verify"]);
 run("git", ["add", "package.json", "manifest.json", "CHANGELOG.md"]);
 run("git", ["commit", "-m", `chore(release): bump version to ${version}`]);
 run("git", ["tag", `v${version}`]);
@@ -100,10 +100,10 @@ run("git", ["tag", `v${version}`]);
 // stdio is inherited, so the Infisical CLI can run its own login flow here.
 run("infisical", [
   "run", `--domain=${domain}`, `--env=${ENV}`, "--path=/", "--silent",
-  "--", "npm", "run", CHANNEL === "listed" ? "sign" : "sign:unlisted",
+  "--", "pnpm", "run", CHANNEL === "listed" ? "sign" : "sign:unlisted",
 ]);
 
-run("npm", ["run", "install-ext"]);
+run("pnpm", ["run", "install-ext"]);
 run("git", ["push", "--follow-tags"]);
 
 console.log(`\n✓ v${version} signed, installed, and pushed.\n`);

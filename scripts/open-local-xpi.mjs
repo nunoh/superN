@@ -30,7 +30,7 @@ const xpi = forceLocal ? localBuild : signedXpi || localBuild;
 
 if (!xpi) {
   console.error(
-    "No .xpi found in web-ext-artifacts. Run npm run build or npm run sign first."
+    "No .xpi found in web-ext-artifacts. Run pnpm run build or pnpm run sign first."
   );
   process.exit(1);
 }
@@ -64,9 +64,9 @@ if (isSigned && localBuild && localBuild.mtimeMs > xpi.mtimeMs) {
       "     and release-channel Firefox will not install it.",
       "",
       "  To test uncommitted changes, pick one:",
-      "     npm run dev            — dev-profile Firefox, reloads on every save",
+      "     pnpm run dev            — dev-profile Firefox, reloads on every save",
       "     about:debugging        — Load Temporary Add-on -> manifest.json",
-      "     npm run release        — sign, then install for real",
+      "     pnpm run release        — sign, then install for real",
       "",
     ].join("\n")
   );

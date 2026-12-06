@@ -119,35 +119,35 @@ There is no compile step and no bundler — the source files ship as-is.
 **Chrome / Chromium:**
 
 1. Clone this repo
-2. Run `npm install && npm run build:chrome`
+2. Run `pnpm install && pnpm run build:chrome`
 3. Open `chrome://extensions/`
 4. Enable **Developer mode** (top right)
 5. Click **Load unpacked** and select `dist/chrome/`
 6. The SuperN icon appears in your toolbar — you're done
 
-**Firefox, permanently:** Firefox requires signed add-ons, so build an `.xpi` with `npm run build` and sign it through [AMO](https://addons.mozilla.org/developers/).
+**Firefox, permanently:** Firefox requires signed add-ons, so build an `.xpi` with `pnpm run build` and sign it through [AMO](https://addons.mozilla.org/developers/).
 
-| Command                  | What it does                                              |
-|--------------------------|-----------------------------------------------------------|
-| `npm run dev`            | Run the extension in a scratch Firefox, reloading on save. |
-| `npm run dev:default`    | Load local changes in your actual `default-release` Firefox profile and reload on save; see setup below. |
-| `npm run release`        | Bump, changelog, commit, tag, sign, install, push — the whole release. |
-| `npm run build`          | Package an unsigned `.xpi` into `web-ext-artifacts/`.     |
-| `npm run build:chrome`   | Build the unpacked Chromium extension into `dist/chrome/`. |
-| `npm run package:chrome` | Build an uploadable Chrome Web Store ZIP into `dist/`.     |
-| `npm run sign`           | Sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`). |
-| `npm run sign:unlisted`  | Sign an unlisted AMO build.                               |
-| `npm run install-local`  | Build, then open the newest `.xpi` in Firefox.            |
-| `npm run verify`         | Build both packages and run the Firefox manifest lint.     |
+| Command                   | What it does                                              |
+|---------------------------|-----------------------------------------------------------|
+| `pnpm run dev`            | Run the extension in a scratch Firefox, reloading on save. |
+| `pnpm run dev:default`    | Load local changes in your actual `default-release` Firefox profile and reload on save; see setup below. |
+| `pnpm run release`        | Bump, changelog, commit, tag, sign, install, push — the whole release. |
+| `pnpm run build`          | Package an unsigned `.xpi` into `web-ext-artifacts/`.     |
+| `pnpm run build:chrome`   | Build the unpacked Chromium extension into `dist/chrome/`. |
+| `pnpm run package:chrome` | Build an uploadable Chrome Web Store ZIP into `dist/`.     |
+| `pnpm run sign`           | Sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`). |
+| `pnpm run sign:unlisted`  | Sign an unlisted AMO build.                               |
+| `pnpm run install-local`  | Build, then open the newest `.xpi` in Firefox.            |
+| `pnpm run verify`         | Build both packages and run the Firefox manifest lint.     |
 
 [`web-ext`](https://github.com/mozilla/web-ext) is the only dev dependency, and it only packages and signs. There are zero runtime dependencies.
 
 ### Test in your everyday Firefox profile
 
-`npm run dev:default` uses the actual `default-release` profile. Once, in that
+`pnpm run dev:default` uses the actual `default-release` profile. Once, in that
 profile's `about:config`, set `devtools.debugger.remote-enabled` and
 `devtools.chrome.enabled` to `true`, and keep `devtools.debugger.force-local`
-set to `true`. Quit Firefox completely, then run `npm run dev:default` and
+set to `true`. Quit Firefox completely, then run `pnpm run dev:default` and
 accept the debugging connection prompt. The debugger grants local tools access
 to the browser while this Firefox session is running.
 
@@ -158,7 +158,7 @@ to a Firefox session already launched by this script. Ctrl-C stops watching and
 leaves Firefox open; restarting Firefox normally restores the installed signed
 version. Refresh existing website tabs to pick up changed content scripts.
 
-Use `npm run dev:default -- --help` to show setup instructions, `--once` to load
+Use `pnpm run dev:default --help` to show setup instructions, `--once` to load
 without watching, or `--attach` to connect without launching Firefox.
 
 ## Privacy

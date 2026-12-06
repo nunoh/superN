@@ -12,37 +12,37 @@ releases.
 ## Commands
 
 There is no compile step, linter, or test suite — source files ship as-is.
-`web-ext` only packages and signs. All commands run via npm:
+`web-ext` only packages and signs. All commands run via pnpm:
 
-- `npm run build` — package an unsigned `.xpi` into `web-ext-artifacts/`.
-- `npm run sign` — sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`).
-- `npm run sign:unlisted` — sign an unlisted AMO build.
-- `npm run install-local` — build, then open the newest **signed** `.xpi` in
+- `pnpm run build` — package an unsigned `.xpi` into `web-ext-artifacts/`.
+- `pnpm run sign` — sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`).
+- `pnpm run sign:unlisted` — sign an unlisted AMO build.
+- `pnpm run install-local` — build, then open the newest **signed** `.xpi` in
   Firefox. It cannot carry uncommitted changes into release-channel Firefox,
   which refuses unsigned add-ons: the install prompt appears, the old signed
   build is reinstalled, and the options page shows a fresh "loaded" timestamp,
   so a stale install looks exactly like a successful one. The script warns when
-  the local build is newer. `npm run install-local:unsigned` forces the local
+  the local build is newer. `pnpm run install-local:unsigned` forces the local
   build (only useful in Developer Edition / Nightly).
-- `npm run release [patch|minor|major|x.y.z]` — the whole release in one
-  command: bumps the version in `manifest.json` / `package.json` /
-  `package-lock.json`, stamps the `## Unreleased` CHANGELOG section with the
+- `pnpm run release [patch|minor|major|x.y.z]` — the whole release in one
+  command: bumps the version in `manifest.json` / `package.json`,
+  stamps the `## Unreleased` CHANGELOG section with the
   version and date, verifies, commits, tags, signs via Infisical, installs the
   signed `.xpi`, and pushes. Refuses to run on a dirty tree or without an
   `## Unreleased` section. Needs `INFISICAL_DOMAIN` in the gitignored `.env` —
   the domain is kept out of this public repo on purpose.
-- `npm run build:chrome` — build the unpacked Chromium extension in `dist/chrome/`.
-- `npm run package:chrome` — build an uploadable Chrome Web Store ZIP in `dist/`.
-- `npm run verify` — build both packages and run the Firefox manifest lint.
-- `npm run dev` — **the way to test uncommitted changes.** Runs the extension in
+- `pnpm run build:chrome` — build the unpacked Chromium extension in `dist/chrome/`.
+- `pnpm run package:chrome` — build an uploadable Chrome Web Store ZIP in `dist/`.
+- `pnpm run verify` — build both packages and run the Firefox manifest lint.
+- `pnpm run dev` — **the way to test uncommitted changes.** Runs the extension in
   a persistent dev profile (`.dev-profile/`, gitignored) and reloads it on every
   save. The profile persists, so a YouTube login or extension settings survive
   between runs. `about:debugging` -> "Load Temporary Add-on" -> `manifest.json`
   is the alternative when the change must be tested in the real profile; it
   lasts until the next restart.
-- `npm run dev:default` — temporarily load the working tree in the actual
+- `pnpm run dev:default` — temporarily load the working tree in the actual
   `default-release` Firefox profile and reload on save. Requires one-time
-  debugger setup (see README or `npm run dev:default -- --help`) and launching
+  debugger setup (see README or `pnpm run dev:default --help`) and launching
   Firefox through this script after quitting a normally started instance.
   Ctrl-C leaves Firefox open; a normal Firefox restart restores the signed
   extension. Does not use web-ext's development-profile preference setup.

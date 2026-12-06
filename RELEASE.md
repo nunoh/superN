@@ -26,13 +26,13 @@ The listing's permission justification should say:
 
 1. Set the same release version in `manifest.json` and `package.json`; update
    `CHANGELOG.md`.
-2. Run `npm run build` and `npm run package:chrome`.
-3. Run `npx web-ext lint` with the same ignore list as `npm run build`.
+2. Run `pnpm run build` and `pnpm run package:chrome`.
+3. Run `pnpm dlx web-ext lint` with the same ignore list as `pnpm run build`.
 4. Load `manifest.json` temporarily in Firefox. Load `dist/chrome/` unpacked
    in Chrome, then test the packaged `dist/supern-chrome.zip` in the Store's
    upload flow.
 5. For AMO, submit the source repository/archive and build instructions, then
-   use `npm run sign` for the listed release.
+   use `pnpm run sign` for the listed release.
 
 ## Manual smoke tests
 
