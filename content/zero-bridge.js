@@ -1,7 +1,15 @@
-// Narrow bridge for the user-owned Zero LAN page. Nothing is enabled until
-// the user clicks Connect SuperN there. The token never enters a URL.
-(function () {
-  if (location.origin !== 'https://zero.nh') return;
+// Narrow bridge for the user's own Zero dashboard. Registered only while a
+// dashboard address is set in SuperN settings, and active only on that exact
+// origin. Nothing is enabled until the user clicks Connect SuperN there. The
+// token never enters a URL.
+(async function () {
+  let zeroOrigin;
+  try {
+    ({ zeroOrigin } = await browser.storage.local.get('zeroOrigin'));
+  } catch {
+    return;
+  }
+  if (typeof zeroOrigin !== 'string' || location.origin !== zeroOrigin) return;
   window.addEventListener('message', async event => {
     if (event.source !== window || event.origin !== location.origin) return;
     if (event.data?.type === 'zero-supern-hello') {

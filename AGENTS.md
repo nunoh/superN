@@ -102,6 +102,9 @@ The two coordination channels between otherwise-independent features are:
 Content-script registration (match patterns, `run_at`, `all_frames`) and command
 keybindings live in `manifest.json` — adding a feature means adding both the file
 and its `content_scripts` / `commands` entry there.
+The exception is Zero: `content/zero-bridge.js` and `content/zero-gmail.js` are
+registered at runtime by `background.js` (`scripting.registerContentScripts`)
+only while the user has set a dashboard address (`zeroOrigin` in storage).
 
 ## Conventions
 

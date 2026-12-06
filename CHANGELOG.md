@@ -4,6 +4,7 @@
 
 - The new-tab page no longer shows an Options button in the corner. Open settings from the toolbar button or the `open-options` shortcut (`Alt+Shift+N`; `Ctrl+Shift+N` on Mac).
 - The new-tab page feels more like an app: text in the embedded page cannot be selected (form fields still can), and zoom can go above 100% but not below it. Adds the `scripting` permission to inject the no-select style into the embedded frame.
+- Zero uses your own dashboard address. Enter it under **Zero** in settings; there is no built-in address. With none set, Zero is off: no Zero content scripts, no refresh alarm, no network requests. SuperN registers the dashboard bridge and the Gmail reader only while an address is set. Changing or clearing the address disconnects. Existing connections are dropped on update: set the address and click **Connect SuperN** again.
 
 ## 2026-11-20 (v0.13.1)
 

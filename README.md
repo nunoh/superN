@@ -64,11 +64,15 @@ Some sites capture `Cmd`/`Ctrl`+digit and steal your tab-switching shortcuts. Th
 
 ### Zero live counts
 
-Open SuperN settings and click **Allow count sharing** (Firefox 140+), then open
-https://zero.nh and click **Connect SuperN**. Reload the Gmail Inbox after
-installing an updated extension so its count reader is loaded. Reporting is
-optional and stays off until pairing. On older Firefox and Chromium, the
-explicit Connect action provides consent.
+Zero is off until you set your own Zero dashboard address. Open SuperN
+settings, enter the dashboard's `https://` address under **Zero**, and save.
+Then click **Allow count sharing** (Firefox 140+), open the dashboard, and
+click **Connect SuperN**. Reload any open Gmail tab so its count reader is
+loaded. Reporting is optional and stays off until pairing. On older Firefox
+and Chromium, the explicit Connect action provides consent.
+
+With no address set, SuperN registers no Zero content scripts, schedules no
+refresh, and sends nothing. Changing or clearing the address disconnects.
 
 Gmail counts read and unread **conversations** from Inbox pagination, never
 sidebar/title unread badges. Keep the first Gmail tab in Inbox view. Unknown,
@@ -164,7 +168,7 @@ without watching, or `--attach` to connect without launching Firefox.
 ## Privacy
 
 - **Local by default.** Rules, usage totals, favicon settings, and snoozes stay in browser storage.
-- **Optional Zero reporting.** Connecting at `https://zero.nh` sends only Gmail Inbox conversation counts, normal-window tab counts, availability, and timestamps to your own Bee server. No message contents, account addresses, URLs, or titles are transmitted. Disconnect in SuperN settings.
+- **Optional Zero reporting.** Off until you set your own Zero dashboard address. Connecting there sends only Gmail Inbox conversation counts, normal-window tab counts, availability, and timestamps to that dashboard. No message contents, account addresses, URLs, or titles are transmitted. Disconnect in SuperN settings.
 - **No analytics or tracking services.** No data is sent to the developer.
 - **No remotely hosted code.** Nothing is fetched and executed.
 - **Private windows are excluded.** Their tabs are not counted or reported.

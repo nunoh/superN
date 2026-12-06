@@ -75,18 +75,6 @@
       "js": ["content/favicon.js"],
       "run_at": "document_start",
       "all_frames": false
-    },
-    {
-      "matches": ["https://mail.google.com/mail/*"],
-      "js": ["content/zero-gmail.js"],
-      "run_at": "document_idle",
-      "all_frames": false
-    },
-    {
-      "matches": ["https://zero.nh/*"],
-      "js": ["content/zero-bridge.js"],
-      "run_at": "document_idle",
-      "all_frames": true
     }
   ],
   "options_ui": {

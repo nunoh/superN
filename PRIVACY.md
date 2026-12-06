@@ -24,16 +24,19 @@ extension and its stored data from the browser's extension manager.
 
 ## Optional Zero connection
 
-When you choose Connect SuperN on your own `https://zero.nh` dashboard, SuperN
-sends only the number of Gmail Inbox conversations, the number of normal-window
-tabs (excluding the first three pinned tabs), availability, and timestamps to
-that LAN server. Gmail is read from the Inbox pagination already displayed in
+Zero is off unless you enter the address of your own Zero dashboard in SuperN
+settings. With no address set, SuperN runs no Zero code on any page and sends
+nothing. When you choose Connect SuperN on that dashboard, SuperN sends only
+the number of Gmail Inbox conversations, the number of normal-window tabs
+(excluding the first three pinned tabs), availability, and timestamps to that
+address only. Gmail is read from the Inbox pagination already displayed in
 your logged-in tab. Message contents, account addresses, tab URLs and titles,
 and private-window activity are never included. No Google OAuth credentials or
 cookies are copied. The connection token remains in local extension storage.
 
-Reporting is disabled until you connect it. Firefox 140+ additionally requests
+Reporting is disabled until you connect it. Changing or clearing the
+dashboard address disconnects it. Firefox 140+ additionally requests
 optional browsing-activity and website-content consent through Firefox's
 built-in controls. You can disconnect in SuperN settings or revoke those
-permissions in Firefox. Zero keeps the latest reported counts on your Bee
+permissions in Firefox. Zero keeps the latest reported counts on your own
 server; it does not send them to the developer or analytics services.

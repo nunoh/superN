@@ -10,7 +10,8 @@ x.com doomscroll meter. Do not describe it as only a time blocker.
 Link the public store listing to the repository's `PRIVACY.md`. Complete the
 Chrome Web Store data-use form truthfully: SuperN does not transmit user data
 to the developer or analytics services. Its optional Zero connection sends
-counts and timestamps to the user-owned LAN dashboard after explicit consent. Pending snooze URLs/titles, settings, and
+counts and timestamps to the user-owned dashboard at the address the user
+enters, after explicit consent. Pending snooze URLs/titles, settings, and
 usage totals are stored locally only. Private-window activity is not persisted.
 
 The listing's permission justification should say:
@@ -22,7 +23,9 @@ The listing's permission justification should say:
 - **Web navigation** — distinguishes one external link navigation for the
   time-block bypass; it does not record browsing history.
 - **Scripting** — injects a small stylesheet into the page embedded in the
-  new tab, so its text cannot be selected outside form fields.
+  new tab, so its text cannot be selected outside form fields. Also registers
+  the optional Zero content scripts only after the user enters their own Zero
+  dashboard address.
 
 ## Before upload
 
@@ -56,4 +59,4 @@ The listing's permission justification should say:
 - Trigger the x.com meter; verify focus returns after dismissal and no meter
   appears on a time-block screen.
 
-- Zero: grant optional count sharing, connect from Zero, reload Gmail Inbox, verify its total and tab count, then disconnect. Unknown/closed/offline views must not become zero.
+- Zero: with no dashboard address set, confirm no Zero requests or alarms. Set the address, grant optional count sharing, connect from Zero, reload Gmail Inbox, verify its total and tab count, then disconnect. Unknown/closed/offline views must not become zero.

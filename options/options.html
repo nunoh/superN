@@ -197,8 +197,24 @@
       <section>
         <h2>Zero</h2>
         <p class="hint">Share Gmail Inbox totals and your normal-window tab count with your own Zero dashboard. The first three pinned tabs are excluded. No URLs, titles, message contents, or private tabs are sent.</p>
-        <p><button id="zero-consent" type="button">Allow count sharing</button></p>
-        <p><a href="https://zero.nh" target="_blank" rel="noreferrer">Open Zero to connect</a> · <button id="zero-disconnect" type="button">Disconnect</button></p>
+        <p id="zero-origin-help" class="hint small">Enter your Zero dashboard address (https only). Leave it blank to turn Zero off. Changing or clearing it disconnects.</p>
+        <form id="zero-origin-form">
+          <input
+            id="zero-origin"
+            type="text"
+            inputmode="url"
+            placeholder="https://zero.example"
+            aria-label="Zero dashboard address"
+            aria-describedby="zero-origin-help"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button type="submit">save</button>
+        </form>
+        <div id="zero-connect" hidden>
+          <p><button id="zero-consent" type="button">Allow count sharing</button></p>
+          <p><a id="zero-open" target="_blank" rel="noreferrer">Open Zero to connect</a> · <button id="zero-disconnect" type="button">Disconnect</button></p>
+        </div>
         <p id="zero-status" class="hint" role="status">Not connected.</p>
       </section>
 

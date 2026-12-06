@@ -570,22 +570,70 @@ loadVideoSpeed();
 loadMono();
 loadBuildStamp();
 
+const zeroOriginForm = document.querySelector('#zero-origin-form');
+const zeroOriginInput = document.querySelector('#zero-origin');
+
+// An https origin with no credentials. A bare host gets https:// added.
+// Returns "" for blank input and null for an invalid address.
+function zeroParseOrigin(value) {
+  const text = value.trim();
+  if (!text) return '';
+  try {
+    const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : 'https://' + text);
+    if (url.protocol !== 'https:' || url.username || url.password || !url.hostname) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
 async function loadZero() {
-  const { zeroConnection, zeroStatus } = await browser.storage.local.get(['zeroConnection', 'zeroStatus']);
+  const { zeroOrigin, zeroConnection, zeroStatus } = await browser.storage.local.get(['zeroOrigin', 'zeroConnection', 'zeroStatus']);
+  const origin = typeof zeroOrigin === 'string' ? zeroParseOrigin(zeroOrigin) || '' : '';
+  if (document.activeElement !== zeroOriginInput) zeroOriginInput.value = origin;
+  document.querySelector('#zero-connect').hidden = !origin;
+  const open = document.querySelector('#zero-open');
+  if (origin) open.href = origin; else open.removeAttribute('href');
   const el = document.querySelector('#zero-status');
-  if (!zeroConnection) { el.textContent = 'Not connected.'; return; }
+  if (!origin) { el.textContent = 'Off. No dashboard address is set.'; return; }
+  if (!zeroConnection) { el.textContent = 'Not connected. Open Zero and click Connect SuperN, then reload any open Gmail tab.'; return; }
   if (!zeroStatus) { el.textContent = 'Connected; waiting for a reading.'; return; }
   el.textContent = zeroStatus.ok
     ? `Updated ${new Date(zeroStatus.updatedAt).toLocaleTimeString()} · ${zeroStatus.tabs} tabs · Gmail ${zeroStatus.inbox?.available ? zeroStatus.inbox.count + ' inbox conversations' : zeroStatus.inbox?.reason || 'unavailable'}`
     : `Could not reach Zero: ${zeroStatus.error}. Will retry automatically.`;
 }
+zeroOriginInput.addEventListener('input', () => zeroOriginInput.setCustomValidity(''));
+zeroOriginForm.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const origin = zeroParseOrigin(zeroOriginInput.value);
+  if (origin === null) {
+    zeroOriginInput.setCustomValidity('Enter an https:// address, for example https://zero.example');
+    zeroOriginInput.reportValidity();
+    return;
+  }
+  try {
+    const { zeroOrigin } = await browser.storage.local.get('zeroOrigin');
+    if (origin !== (zeroOrigin || '')) {
+      // The background also disconnects on this change; doing it here too
+      // keeps the page correct if the background is slow to wake.
+      await browser.storage.local.remove(['zeroConnection', 'zeroStatus']);
+      await browser.alarms.clear('supern-zero-refresh');
+      if (origin) await browser.storage.local.set({ zeroOrigin: origin });
+      else await browser.storage.local.remove('zeroOrigin');
+    }
+    zeroOriginInput.value = origin;
+    await loadZero();
+  } catch {
+    document.querySelector('#zero-status').textContent = 'Could not save. Please try again.';
+  }
+});
 document.querySelector('#zero-disconnect').addEventListener('click', async () => {
   await browser.storage.local.remove(['zeroConnection', 'zeroStatus']);
   await browser.alarms.clear('supern-zero-refresh');
   loadZero();
 });
 browser.storage.onChanged.addListener((changes, area) => {
-  if (area === 'local' && (changes.zeroConnection || changes.zeroStatus)) loadZero();
+  if (area === 'local' && (changes.zeroOrigin || changes.zeroConnection || changes.zeroStatus)) loadZero();
 });
 loadZero();
 

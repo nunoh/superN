@@ -325,7 +325,8 @@ form input[type="text"] {
   flex: 1 1 12rem;
 }
 
-#new-tab-url {
+#new-tab-url,
+#zero-origin {
   flex: 1 1 16rem;
   min-width: 0;
 }

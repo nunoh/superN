@@ -511,13 +511,80 @@ browser.commands.onCommand.addListener(async (name) => {
 })();
 
 // ---------------------------------------------------------------------------
-// Zero: opt-in count reporting to the user's LAN dashboard. Count/timestamp
+// Zero: opt-in count reporting to the user's own dashboard. Count/timestamp
 // only; no tab URLs, message contents, account identities, or private tabs.
+// The dashboard address is a user setting (`zeroOrigin`). Without it, no Zero
+// content script is registered and nothing is scheduled or sent.
 // ---------------------------------------------------------------------------
-const ZERO_ORIGIN = 'https://zero.nh';
 const ZERO_ALARM = 'supern-zero-refresh';
+const ZERO_SCRIPT_IDS = ['supern-zero-bridge', 'supern-zero-gmail'];
 let zeroTimer;
 let zeroQueue = Promise.resolve();
+let zeroScriptsQueue = Promise.resolve();
+
+// Same rule as the options page: an https origin with no credentials.
+function zeroNormalizeOrigin(value) {
+  if (typeof value !== 'string' || !value) return null;
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+async function zeroGetOrigin() {
+  const { zeroOrigin } = await browser.storage.local.get('zeroOrigin');
+  return zeroNormalizeOrigin(zeroOrigin);
+}
+
+// Register the dashboard bridge and the Gmail reader only while an address is
+// set. Match patterns cannot carry a port, so the bridge matches the host and
+// checks the exact origin itself. browser-api.js is a no-op in Firefox and
+// the `browser` shim in Chromium.
+function zeroSyncScripts() {
+  zeroScriptsQueue = zeroScriptsQueue.catch(() => {}).then(async () => {
+    if (IS_PRIVATE_CONTEXT || !browser.scripting?.registerContentScripts) return;
+    const origin = await zeroGetOrigin();
+    const wanted = origin ? [
+      {
+        id: 'supern-zero-bridge',
+        matches: [`https://${new URL(origin).hostname}/*`],
+        js: ['browser-api.js', 'content/zero-bridge.js'],
+        runAt: 'document_idle',
+        allFrames: true,
+        persistAcrossSessions: true,
+      },
+      {
+        id: 'supern-zero-gmail',
+        matches: ['https://mail.google.com/mail/*'],
+        js: ['browser-api.js', 'content/zero-gmail.js'],
+        runAt: 'document_idle',
+        allFrames: false,
+        persistAcrossSessions: true,
+      },
+    ] : [];
+    const registered = await browser.scripting.getRegisteredContentScripts({ ids: ZERO_SCRIPT_IDS });
+    const same = registered.length === wanted.length && wanted.every(want => {
+      const have = registered.find(script => script.id === want.id);
+      return have && JSON.stringify(have.matches) === JSON.stringify(want.matches);
+    });
+    if (same) return;
+    if (registered.length) {
+      await browser.scripting.unregisterContentScripts({ ids: registered.map(script => script.id) });
+    }
+    if (wanted.length) await browser.scripting.registerContentScripts(wanted);
+  });
+  return zeroScriptsQueue;
+}
+
+// Changing or clearing the address drops the pairing, so a token is never
+// sent to a dashboard other than the one that issued it.
+async function zeroDisconnect() {
+  await browser.storage.local.remove(['zeroConnection', 'zeroStatus']);
+  await browser.alarms.clear(ZERO_ALARM);
+}
 
 function zeroSchedule() {
   clearTimeout(zeroTimer);
@@ -527,14 +594,15 @@ function zeroSchedule() {
 async function zeroMessage(msg, sender) {
   if (sender.tab?.incognito || IS_PRIVATE_CONTEXT) return { ok: false };
   if (msg.type === 'supern-zero-pair') {
-    if (!sender.tab || new URL(sender.url || sender.tab.url).origin !== ZERO_ORIGIN ||
+    const origin = await zeroGetOrigin();
+    if (!origin || !sender.tab || new URL(sender.url || sender.tab.url).origin !== origin ||
         !/^[a-f0-9]{64}$/.test(msg.token)) return { ok: false };
     const permissions = await browser.permissions.getAll();
     if (permissions.data_collection && !['browsingActivity', 'websiteContent'].every(p => permissions.data_collection.includes(p))) {
       await browser.runtime.openOptionsPage();
       return { ok: false, needsConsent: true };
     }
-    await browser.storage.local.set({ zeroConnection: { token: msg.token } });
+    await browser.storage.local.set({ zeroConnection: { token: msg.token, origin } });
     await browser.alarms.create(ZERO_ALARM, { periodInMinutes: 1 });
     return { ok: await zeroSync() };
   }
@@ -553,8 +621,10 @@ function zeroSync() {
   // A suspended/restarted background can reconstruct everything from storage.
   zeroQueue = zeroQueue.catch(() => {}).then(async () => {
     if (IS_PRIVATE_CONTEXT) return false;
-    const { zeroConnection } = await browser.storage.local.get('zeroConnection');
-    if (!zeroConnection?.token) return false;
+    const { zeroConnection, zeroOrigin } = await browser.storage.local.get(['zeroConnection', 'zeroOrigin']);
+    const origin = zeroNormalizeOrigin(zeroOrigin);
+    // The token is only valid for the dashboard that issued it.
+    if (!origin || !zeroConnection?.token || zeroConnection.origin !== origin) return false;
     const permissions = await browser.permissions.getAll();
     if (permissions.data_collection && !['browsingActivity', 'websiteContent'].every(p => permissions.data_collection.includes(p))) return false;
     const tabs = (await browser.tabs.query({ windowType: 'normal' })).filter(tab => !tab.incognito);
@@ -567,7 +637,7 @@ function zeroSync() {
       catch { report.inbox = { available: false, reason: 'loading', observedAt: Date.now() }; }
     } else report.inbox = { available: false, reason: 'closed', observedAt: Date.now() };
     try {
-      const response = await fetch(ZERO_ORIGIN + '/api/sources', {
+      const response = await fetch(origin + '/api/sources', {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + zeroConnection.token },
         body: JSON.stringify(report), credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(8000),
       });
@@ -591,11 +661,23 @@ browser.tabs.onUpdated.addListener((_id, change) => {
   if ('pinned' in change || change.status === 'complete' || 'url' in change) zeroSchedule();
 });
 browser.alarms.onAlarm.addListener(alarm => { if (alarm.name === ZERO_ALARM) zeroSync().catch(() => {}); });
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area !== 'local' || !changes.zeroOrigin || IS_PRIVATE_CONTEXT) return;
+  const before = zeroNormalizeOrigin(changes.zeroOrigin.oldValue);
+  const after = zeroNormalizeOrigin(changes.zeroOrigin.newValue);
+  if (before !== after) zeroDisconnect().catch(() => {});
+  zeroSyncScripts().catch(() => {});
+});
 (async () => {
   if (IS_PRIVATE_CONTEXT) return;
-  const { zeroConnection } = await browser.storage.local.get('zeroConnection');
-  if (zeroConnection?.token) {
+  await zeroSyncScripts().catch(() => {});
+  const { zeroConnection, zeroOrigin } = await browser.storage.local.get(['zeroConnection', 'zeroOrigin']);
+  const origin = zeroNormalizeOrigin(zeroOrigin);
+  if (zeroConnection?.token && zeroConnection.origin === origin) {
     await browser.alarms.create(ZERO_ALARM, { periodInMinutes: 1 });
     zeroSync().catch(() => {});
+  } else if (zeroConnection || !origin) {
+    // A pairing from before the address setting, or for another address.
+    await zeroDisconnect();
   }
 })();
