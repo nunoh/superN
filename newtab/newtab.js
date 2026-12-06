@@ -1,3 +1,33 @@
+// Make the embedded page feel like an app: no text selection outside
+// form fields, and zoom can go above 100% but never below it.
+const NO_SELECT_CSS = `
+  *, *::before, *::after { -webkit-user-select: none !important; user-select: none !important; }
+  input, textarea, select, [contenteditable], [contenteditable] * {
+    -webkit-user-select: text !important; user-select: text !important;
+  }
+`;
+
+async function appLike(frame) {
+  try {
+    const tab = await browser.tabs.getCurrent();
+    if (!tab) return;
+    const clamp = (zoom) => { if (zoom < 1) browser.tabs.setZoom(tab.id, 1).catch(() => {}); };
+    browser.tabs.onZoomChange.addListener((change) => {
+      if (change.tabId === tab.id) clamp(change.newZoomFactor);
+    });
+    clamp(await browser.tabs.getZoom(tab.id));
+    // The load event fires again on every navigation inside the frame.
+    frame.addEventListener("load", () => {
+      try {
+        browser.scripting.insertCSS({
+          target: { tabId: tab.id, frameIds: [browser.runtime.getFrameId(frame)] },
+          css: NO_SELECT_CSS,
+        }).catch(() => {});
+      } catch (_) {}
+    });
+  } catch (_) {}
+}
+
 (async function () {
   try {
     const { newTabUrl, newTabMode } = await browser.storage.local.get([
@@ -21,16 +51,9 @@
           "allow-top-navigation-by-user-activation",
           "allow-storage-access-by-user-activation",
         ].join(" "));
-        // The page can hide the Options button, for example in a quiet mode.
-        const tools = document.querySelector("#page-tools");
-        window.addEventListener("message", (event) => {
-          if (event.source !== frame.contentWindow || event.origin !== url.origin) return;
-          if (event.data?.type === "supern-page-tools") tools.hidden = event.data.hidden === true;
-        });
         frame.src = url.href;
         document.body.appendChild(frame);
-        document.querySelector("#open-directly").href = url.href;
-        tools.hidden = false;
+        appLike(frame);
         return;
       }
     }

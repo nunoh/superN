@@ -21,6 +21,8 @@ The listing's permission justification should say:
 - **Context menus and alarms** — lets users snooze a tab and reopen it later.
 - **Web navigation** — distinguishes one external link navigation for the
   time-block bypass; it does not record browsing history.
+- **Scripting** — injects a small stylesheet into the page embedded in the
+  new tab, so its text cannot be selected outside form fields.
 
 ## Before upload
 

@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- The new-tab Options button is much fainter until you point at it. The embedded page can hide it by posting `{ type: 'supern-page-tools', hidden: true }` (only messages from the frame, at the new-tab URL's origin, count).
+- The new-tab page no longer shows an Options button in the corner. Open settings from the toolbar button or the `open-options` shortcut (`Alt+Shift+N`; `Ctrl+Shift+N` on Mac).
+- The new-tab page feels more like an app: text in the embedded page cannot be selected (form fields still can), and zoom can go above 100% but not below it. Adds the `scripting` permission to inject the no-select style into the embedded frame.
 
 ## 2026-11-20 (v0.13.1)
 
