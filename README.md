@@ -113,6 +113,13 @@ Video shortcuts, while hovering a playable video:
 
 There is no compile step and no bundler — the source files ship as-is.
 
+**Firefox (140 or later):** open
+<https://github.com/nunoh/superN/releases/latest/download/supern.xpi> in
+Firefox and accept the install prompt. The file is signed by Mozilla as an
+unlisted add-on, so it is not on the add-ons site. Firefox checks
+[`updates.json`](updates.json) in this repository and installs new releases
+by itself.
+
 **Firefox, temporarily** (no signing, gone on restart):
 
 1. Clone this repo
@@ -129,18 +136,18 @@ There is no compile step and no bundler — the source files ship as-is.
 5. Click **Load unpacked** and select `dist/chrome/`
 6. The SuperN icon appears in your toolbar — you're done
 
-**Firefox, permanently:** Firefox requires signed add-ons, so build an `.xpi` with `pnpm run build` and sign it through [AMO](https://addons.mozilla.org/developers/).
+**Firefox, your own build:** Firefox requires signed add-ons, so build an `.xpi` with `pnpm run build` and sign it through [AMO](https://addons.mozilla.org/developers/) as an unlisted add-on. Change the add-on ID and `update_url` in `manifest.json` first.
 
 | Command                   | What it does                                              |
 |---------------------------|-----------------------------------------------------------|
 | `pnpm run dev`            | Run the extension in a scratch Firefox, reloading on save. |
 | `pnpm run dev:default`    | Load local changes in your actual `default-release` Firefox profile and reload on save; see setup below. |
-| `pnpm run release`        | Bump, changelog, commit, tag, sign, install, push — the whole release. |
+| `pnpm run release`        | Bump, changelog, verify, commit, tag, sign, push, GitHub release, `updates.json`, install — the whole release. |
 | `pnpm run build`          | Package an unsigned `.xpi` into `web-ext-artifacts/`.     |
 | `pnpm run build:chrome`   | Build the unpacked Chromium extension into `dist/chrome/`. |
 | `pnpm run package:chrome` | Build an uploadable Chrome Web Store ZIP into `dist/`.     |
-| `pnpm run sign`           | Sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`). |
-| `pnpm run sign:unlisted`  | Sign an unlisted AMO build.                               |
+| `pnpm run sign:unlisted`  | Sign an unlisted AMO build (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`). |
+| `pnpm run sign`           | Sign a listed AMO release. Not used: AMO rejects listed uploads with an `update_url`. |
 | `pnpm run install-local`  | Build, then open the newest `.xpi` in Firefox.            |
 | `pnpm run verify`         | Build both packages and run the Firefox manifest lint.     |
 

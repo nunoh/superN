@@ -1,6 +1,36 @@
 # Release checklist
 
-SuperN is a single, local browser-productivity toolkit. The store listing must
+## Firefox: unlisted, self-hosted updates
+
+SuperN for Firefox is an unlisted AMO add-on. AMO signs it but does not list
+or host it. `browser_specific_settings.gecko.update_url` in `manifest.json`
+points at `updates.json` on `main`, and each release is a GitHub release with
+the signed file attached as `supern.xpi`. Users install from
+<https://github.com/nunoh/superN/releases/latest/download/supern.xpi>.
+
+Run `pnpm run release [patch|minor|major|x.y.z]` from a clean `main`, with
+`gh` logged in and `INFISICAL_DOMAIN` in `.env`. It:
+
+1. bumps the version in `manifest.json` and `package.json`, and stamps the
+   `## Unreleased` CHANGELOG section;
+2. runs `pnpm run verify`;
+3. commits and tags `v<version>`;
+4. signs the unlisted build through Infisical (`pnpm run sign:unlisted`);
+5. pushes the commit and the tag;
+6. creates the GitHub release `v<version>` with the signed `.xpi` as
+   `supern.xpi` and the CHANGELOG section as notes;
+7. adds the version, download link, and sha256 hash to `updates.json`, then
+   commits `chore(release): publish v<version> in updates.json` and pushes;
+8. installs the signed `.xpi` locally.
+
+The GitHub release must exist before `updates.json` points at it. If a step
+fails after the push, finish the remaining steps by hand in the same order.
+Listed AMO releases (`pnpm run sign`) are not used: AMO rejects listed uploads
+that have an `update_url`.
+
+## Store listings (Chrome Web Store)
+
+SuperN is a single, local browser-productivity toolkit. A store listing must
 name every page-modifying feature: time blocks, tab actions, snoozing, Google
 result navigation, video controls, configured monochrome favicons, and the
 x.com doomscroll meter. Do not describe it as only a time blocker.
@@ -36,8 +66,8 @@ The listing's permission justification should say:
 4. Load `manifest.json` temporarily in Firefox. Load `dist/chrome/` unpacked
    in Chrome, then test the packaged `dist/supern-chrome.zip` in the Store's
    upload flow.
-5. For AMO, submit the source repository/archive and build instructions, then
-   use `pnpm run sign` for the listed release.
+5. For Firefox, run `pnpm run release` (see above). Do not use the listed
+   `pnpm run sign`.
 
 ## Manual smoke tests
 

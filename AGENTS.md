@@ -15,8 +15,9 @@ There is no compile step, linter, or test suite — source files ship as-is.
 `web-ext` only packages and signs. All commands run via pnpm:
 
 - `pnpm run build` — package an unsigned `.xpi` into `web-ext-artifacts/`.
-- `pnpm run sign` — sign a listed AMO release (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`).
-- `pnpm run sign:unlisted` — sign an unlisted AMO build.
+- `pnpm run sign:unlisted` — sign an unlisted AMO build (needs `AMO_JWT_ISSUER` / `AMO_JWT_SECRET`).
+- `pnpm run sign` — sign a listed AMO release. Not used: the add-on is unlisted
+  and self-hosts updates, and AMO rejects listed uploads with an `update_url`.
 - `pnpm run install-local` — build, then open the newest **signed** `.xpi` in
   Firefox. It cannot carry uncommitted changes into release-channel Firefox,
   which refuses unsigned add-ons: the install prompt appears, the old signed
@@ -27,9 +28,12 @@ There is no compile step, linter, or test suite — source files ship as-is.
 - `pnpm run release [patch|minor|major|x.y.z]` — the whole release in one
   command: bumps the version in `manifest.json` / `package.json`,
   stamps the `## Unreleased` CHANGELOG section with the
-  version and date, verifies, commits, tags, signs via Infisical, installs the
-  signed `.xpi`, and pushes. Refuses to run on a dirty tree or without an
-  `## Unreleased` section. Needs `INFISICAL_DOMAIN` in the gitignored `.env` —
+  version and date, verifies, commits, tags, signs (unlisted) via Infisical,
+  pushes, creates a GitHub release with the signed file as `supern.xpi`, adds
+  the version to `updates.json`, commits and pushes that, then installs the
+  signed `.xpi`. Firefox reads `updates.json` on `main` (the manifest's
+  `update_url`) to update itself. Refuses to run off `main`, on a dirty tree,
+  without a `gh` login, or without an `## Unreleased` section. Needs `INFISICAL_DOMAIN` in the gitignored `.env` —
   the domain is kept out of this public repo on purpose.
 - `pnpm run build:chrome` — build the unpacked Chromium extension in `dist/chrome/`.
 - `pnpm run package:chrome` — build an uploadable Chrome Web Store ZIP in `dist/`.
