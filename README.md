@@ -161,20 +161,6 @@ version. Refresh existing website tabs to pick up changed content scripts.
 Use `pnpm run dev:default --help` to show setup instructions, `--once` to load
 without watching, or `--attach` to connect without launching Firefox.
 
-### Optional: hide the extension box on the new tab
-
-When SuperN shows your new-tab page, Firefox puts an "Extension (SuperN)" box
-in the address bar. [`extras/userChrome.css`](extras/userChrome.css) is an
-optional Firefox `userChrome.css` snippet that hides it. It is not part of the
-extension package.
-
-1. Open `about:support` and click **Open Folder** next to *Profile Folder*.
-2. Copy the snippet into `chrome/userChrome.css` in that folder. Create the
-   `chrome` folder and the file if they do not exist.
-3. In `about:config`, set
-   `toolkit.legacyUserProfileCustomizations.stylesheets` to `true`.
-4. Restart Firefox.
-
 ## Privacy
 
 - **Local by default.** Rules, usage totals, favicon settings, and snoozes stay in browser storage.
