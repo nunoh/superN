@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-12-06 (v0.14.0)
 
 - The new-tab page no longer shows an Options button in the corner. Open settings from the toolbar button or the `open-options` shortcut (`Alt+Shift+N`; `Ctrl+Shift+N` on Mac).
 - The new-tab page feels more like an app: text in the embedded page cannot be selected (form fields still can), and zoom can go above 100% but not below it. Adds the `scripting` permission to inject the no-select style into the embedded frame.
