@@ -66,10 +66,10 @@ Some sites capture `Cmd`/`Ctrl`+digit and steal your tab-switching shortcuts. Th
 
 Zero is off until you set your own Zero dashboard address. Open SuperN
 settings, enter the dashboard's `https://` address under **Zero**, and save.
-Then click **Allow count sharing** (Firefox 140+), open the dashboard, and
-click **Connect SuperN**. Reload any open Gmail tab so its count reader is
-loaded. Reporting is optional and stays off until pairing. On older Firefox
-and Chromium, the explicit Connect action provides consent.
+Then click **Allow count sharing** (Firefox), open the dashboard, and click
+**Connect SuperN**. Reload any open Gmail tab so its count reader is loaded.
+Reporting is optional and stays off until pairing. On Chromium, the explicit
+Connect action provides consent.
 
 With no address set, SuperN registers no Zero content scripts, schedules no
 refresh, and sends nothing. Changing or clearing the address disconnects.

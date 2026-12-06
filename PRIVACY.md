@@ -35,7 +35,7 @@ and private-window activity are never included. No Google OAuth credentials or
 cookies are copied. The connection token remains in local extension storage.
 
 Reporting is disabled until you connect it. Changing or clearing the
-dashboard address disconnects it. Firefox 140+ additionally requests
+dashboard address disconnects it. Firefox additionally requests
 optional browsing-activity and website-content consent through Firefox's
 built-in controls. You can disconnect in SuperN settings or revoke those
 permissions in Firefox. Zero keeps the latest reported counts on your own
