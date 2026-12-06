@@ -1,19 +1,33 @@
-// One-command release: bump, changelog, commit, tag, sign, install, push.
+// One-command release: bump, changelog, verify, commit, tag, sign, push,
+// publish a GitHub release, add it to updates.json, push, install.
 //
 //   pnpm run release           → patch
 //   pnpm run release minor     → 0.11.0 → 0.12.0
 //   pnpm run release 1.0.0     → explicit version
+//
+// SuperN is an unlisted AMO add-on that updates itself: manifest.json points
+// Firefox at updates.json on main, and every entry there links to the signed
+// .xpi attached to that version's GitHub release as supern.xpi.
 //
 // The Infisical domain is deliberately not hardcoded: this repository is
 // public. Put INFISICAL_DOMAIN in .env (gitignored) or the environment. The
 // Infisical CLI prompts for a login itself when the session has expired.
 
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import {
+  copyFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import process from "node:process";
 
 const ENV = process.env.INFISICAL_ENV || "prod";
 const CHANNEL = process.env.AMO_CHANNEL || "unlisted";
+const REPO = "nunoh/superN";
+const BRANCH = "main";
+const ADDON_ID = "supern@nh.local";
+const ASSET = "supern.xpi";
 
 function die(message) {
   console.error("release: " + message);
@@ -60,13 +74,43 @@ function setVersion(path, version) {
   writeFileSync(path, next);
 }
 
+// web-ext sign writes <hash>-<version>.xpi; supern.xpi is the unsigned build.
+function signedXpi(version) {
+  const dir = "web-ext-artifacts";
+  const found = readdirSync(dir)
+    .filter((name) => name !== ASSET && name.endsWith(`-${version}.xpi`))
+    .map((name) => ({ path: join(dir, name), mtimeMs: statSync(join(dir, name)).mtimeMs }))
+    .sort((a, b) => b.mtimeMs - a.mtimeMs)[0];
+  if (!found) die(`no signed .xpi for ${version} in ${dir}/`);
+  return found.path;
+}
+
+// The notes under '## Unreleased', up to the next '## ' heading.
+function unreleasedNotes(changelog) {
+  const body = changelog.slice(changelog.indexOf("## Unreleased") + "## Unreleased".length);
+  const end = body.search(/^## /m);
+  return (end === -1 ? body : body.slice(0, end)).trim();
+}
+
 loadDotEnv();
+
+if (CHANNEL === "listed") {
+  die("AMO_CHANNEL=listed is not supported. manifest.json has an update_url\n" +
+      "        for self-hosted updates, and AMO rejects listed uploads with one.");
+}
 
 const domain = process.env.INFISICAL_DOMAIN;
 if (!domain) {
   die("INFISICAL_DOMAIN is not set. Add it to .env, e.g.\n" +
       "  echo 'INFISICAL_DOMAIN=https://infisical.example' >> .env");
 }
+
+if (run("git", ["branch", "--show-current"], { capture: true }) !== BRANCH) {
+  die(`releases go out from ${BRANCH}, because updates.json is read from there`);
+}
+
+// Check before anything is committed, so a missing login fails early.
+run("gh", ["auth", "status"], { capture: true });
 
 if (run("git", ["status", "--porcelain"], { capture: true })) {
   die("working tree is dirty — commit or stash first, so the release ships\n" +
@@ -78,6 +122,9 @@ if (!changelog.includes("## Unreleased")) {
   die("CHANGELOG.md has no '## Unreleased' section. Write the release notes\n" +
       "        under that heading first; this script stamps it with the version.");
 }
+
+const notes = unreleasedNotes(changelog);
+if (!notes) die("the '## Unreleased' section in CHANGELOG.md is empty");
 
 const current = JSON.parse(readFileSync("package.json", "utf8")).version;
 const version = nextVersion(current, process.argv[2] || "patch");
@@ -100,10 +147,35 @@ run("git", ["tag", `v${version}`]);
 // stdio is inherited, so the Infisical CLI can run its own login flow here.
 run("infisical", [
   "run", `--domain=${domain}`, `--env=${ENV}`, "--path=/", "--silent",
-  "--", "pnpm", "run", CHANNEL === "listed" ? "sign" : "sign:unlisted",
+  "--", "pnpm", "run", "sign:unlisted",
 ]);
 
-run("pnpm", ["run", "install-ext"]);
-run("git", ["push", "--follow-tags"]);
+const signed = signedXpi(version);
+run("git", ["push", "origin", BRANCH, `v${version}`]);
 
-console.log(`\n✓ v${version} signed, installed, and pushed.\n`);
+// GitHub names the asset after the file, so upload a copy named supern.xpi.
+const staging = mkdtempSync(join(tmpdir(), "supern-release-"));
+const asset = join(staging, ASSET);
+copyFileSync(signed, asset);
+const notesFile = join(staging, "notes.md");
+writeFileSync(notesFile, notes + "\n");
+run("gh", [
+  "release", "create", `v${version}`, asset,
+  "--repo", REPO, "--verify-tag", "--title", `v${version}`, "--notes-file", notesFile,
+]);
+
+// The release must exist before updates.json points Firefox at it.
+const updates = JSON.parse(readFileSync("updates.json", "utf8"));
+updates.addons[ADDON_ID].updates.push({
+  version,
+  update_link: `https://github.com/${REPO}/releases/download/v${version}/${ASSET}`,
+  update_hash: "sha256:" + createHash("sha256").update(readFileSync(signed)).digest("hex"),
+});
+writeFileSync("updates.json", JSON.stringify(updates, null, 2) + "\n");
+run("git", ["add", "updates.json"]);
+run("git", ["commit", "-m", `chore(release): publish v${version} in updates.json`]);
+run("git", ["push", "origin", BRANCH]);
+
+run("pnpm", ["run", "install-ext"]);
+
+console.log(`\n✓ v${version} signed, released on GitHub, and published in updates.json.\n`);
