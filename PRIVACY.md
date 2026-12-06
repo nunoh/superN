@@ -7,7 +7,8 @@ system and executes no remotely hosted code.
 By default, extension state stays in the browser's local extension storage:
 
 - time-block rules and daily per-domain usage totals;
-- favicon host allowlist and preferred video speed; and
+- favicon host allowlist and preferred video speed;
+- the new-tab URL, if you set one; and
 - pending snoozes (URL, page title, and wake time), until they are opened or
   cancelled.
 
@@ -18,6 +19,11 @@ time blocks, video controls, configured favicon conversion, Google navigation,
 and the x.com doomscroll meter. Favicon conversion fetches the page-declared
 favicon with credentials omitted and no referrer, then converts it locally to a
 data URL. No favicon or browsing data is sent to the developer.
+
+If you set a new-tab URL, each new tab loads that page, embedded or opened
+directly. That site is a third party: it receives the request and its normal
+browser data, such as cookies, under its own privacy policy. SuperN sends it
+nothing else.
 
 You can remove rules and pending snoozes from the settings page, or remove the
 extension and its stored data from the browser's extension manager.
