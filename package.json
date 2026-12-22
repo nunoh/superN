@@ -5,6 +5,7 @@
   "description": "Local-first browser productivity tools: time blocks, tab actions, video controls, and more.",
   "scripts": {
     "dev:default": "node scripts/dev-default.mjs",
+    "load": "node scripts/load-temp.mjs",
     "dev": "node scripts/web-ext.mjs run --firefox-profile \"$PWD/.dev-profile\" --keep-profile-changes --profile-create-if-missing --ignore-files package.json pnpm-lock.yaml pnpm-workspace.yaml amo-metadata.json updates.json node_modules web-ext-artifacts dist .dev-profile scripts background-chrome.js CHANGELOG.md SPEC.md README.md RELEASE.md AGENTS.md CLAUDE.md TODO.md TODO. dev .claude .env icons/preview.html icons/block-n-preview.html",
     "build": "node scripts/web-ext.mjs build --overwrite-dest --filename supern.xpi --ignore-files package.json pnpm-lock.yaml pnpm-workspace.yaml amo-metadata.json updates.json node_modules web-ext-artifacts dist .dev-profile scripts background-chrome.js CHANGELOG.md SPEC.md README.md RELEASE.md AGENTS.md CLAUDE.md TODO.md TODO. dev .claude .env icons/preview.html icons/block-n-preview.html",
     "build:chrome": "node scripts/build-chrome.mjs",

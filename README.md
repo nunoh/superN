@@ -140,6 +140,7 @@ by itself.
 
 | Command                   | What it does                                              |
 |---------------------------|-----------------------------------------------------------|
+| `pnpm run load`           | Load the working tree as a temporary add-on in the running Firefox (macOS UI scripting, no debugger banner). |
 | `pnpm run dev`            | Run the extension in a scratch Firefox, reloading on save. |
 | `pnpm run dev:default`    | Load local changes in your actual `default-release` Firefox profile and reload on save; see setup below. |
 | `pnpm run release`        | Bump, changelog, verify, commit, tag, sign, push, GitHub release, `updates.json`, install — the whole release. |
@@ -155,19 +156,18 @@ by itself.
 
 ### Test in your everyday Firefox profile
 
-`pnpm run dev:default` uses the actual `default-release` profile. Once, in that
-profile's `about:config`, set `devtools.debugger.remote-enabled` and
-`devtools.chrome.enabled` to `true`, and keep `devtools.debugger.force-local`
-set to `true`. Quit Firefox completely, then run `pnpm run dev:default` and
-accept the debugging connection prompt. The debugger grants local tools access
-to the browser while this Firefox session is running.
+`pnpm run dev:default` loads this working tree as a temporary add-on in the
+profile Firefox opens by default (from `profiles.ini`; override with
+`SUPERN_FIREFOX_PROFILE`). It needs no manual setup: it adds the debugger prefs
+(`devtools.debugger.remote-enabled`, `devtools.chrome.enabled`,
+`devtools.debugger.force-local`) to the profile's `user.js`, quits a Firefox
+that was started normally, and starts it again with a local debugger server.
+Session restore reopens your tabs. Accept Firefox's debugging prompt.
 
-The script temporarily loads this working tree and reloads it on save, including
-manifest changes. You do not need to select `manifest.json` manually. If Firefox
-was started normally, quit it before running the script. Later runs can attach
-to a Firefox session already launched by this script. Ctrl-C stops watching and
-leaves Firefox open; restarting Firefox normally restores the installed signed
-version. Refresh existing website tabs to pick up changed content scripts.
+The script reloads the add-on on save, including manifest changes. Later runs
+attach to the Firefox it started. Ctrl-C stops watching and leaves Firefox
+open; restarting Firefox normally restores the installed signed version.
+Refresh existing website tabs to pick up changed content scripts.
 
 Use `pnpm run dev:default --help` to show setup instructions, `--once` to load
 without watching, or `--attach` to connect without launching Firefox.
