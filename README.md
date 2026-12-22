@@ -80,8 +80,8 @@ approximate, category, and unreadable totals are reported unavailable rather
 than guessed as zero. The page layout may need maintenance when Gmail changes.
 
 Normal-window tabs are counted across windows; the first three pinned tabs
-are excluded globally, with additional pinned tabs counted. Private tabs are
-excluded. Refreshes follow tab/page changes and a one-minute alarm. Zero marks
+are excluded globally, with additional pinned tabs counted. Private tabs and new-tab pages
+(Zero itself, `about:newtab`, `about:home`) are excluded. Refreshes follow tab/page changes and a one-minute alarm. Zero marks
 data stale after two minutes without a report.
 
 Test the reader and tab-count rules with `node --test scripts/zero.test.mjs`.

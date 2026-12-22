@@ -612,10 +612,19 @@ async function zeroMessage(msg, sender) {
   }
 }
 
-function zeroTabCount(tabs) {
-  const normal = tabs.filter(tab => !tab.incognito);
+// New-tab pages (SuperN's own, Zero itself, or Firefox's) are not pending tabs.
+// The tabs permission makes about: and moz-extension: URLs visible here.
+function zeroIsNewTab(tab, origin, newTabUrl) {
+  const url = (tab.url || '').split(/[?#]/)[0];
+  return url === 'about:newtab' || url === 'about:home' || url === newTabUrl
+    || (!!origin && url.startsWith(origin + '/'));
+}
+
+function zeroTabCount(tabs, origin, newTabUrl) {
+  const normal = tabs.filter(tab => !tab.incognito && !zeroIsNewTab(tab, origin, newTabUrl));
   return normal.length - Math.min(3, normal.filter(tab => tab.pinned).length);
 }
+
 
 function zeroSync() {
   // A suspended/restarted background can reconstruct everything from storage.
@@ -629,7 +638,8 @@ function zeroSync() {
     if (permissions.data_collection && !['browsingActivity', 'websiteContent'].every(p => permissions.data_collection.includes(p))) return false;
     const tabs = (await browser.tabs.query({ windowType: 'normal' })).filter(tab => !tab.incognito);
     // Global allowance of three pinned tabs; extra pinned tabs count too.
-    const report = { tabs: { available: true, count: zeroTabCount(tabs), observedAt: Date.now() } };
+    const newTabUrl = browser.runtime.getURL('newtab/newtab.html');
+    const report = { tabs: { available: true, count: zeroTabCount(tabs, origin, newTabUrl), observedAt: Date.now() } };
     const gmail = tabs.filter(tab => /^https:\/\/mail\.google\.com\/mail\//.test(tab.url || ''))
       .sort((a, b) => a.windowId - b.windowId || a.index - b.index)[0];
     if (gmail) {

@@ -43,7 +43,10 @@
     const totals = [...new Set(ranges)];
     if (totals.length === 1) return { available: true, count: totals[0], observedAt: Date.now() };
     // Explicit empty-state text only. A missing range is not proof of zero.
-    const empty = [...main.querySelectorAll('.aRv, .aRu, .qd')].some(el => shown(el) &&
+    // With Unread first and an empty inbox, Gmail hides both section headers
+    // and shows "No new mail!" in a td.TC cell. "Woohoo! You've read all…"
+    // only means no unread mail, so it never counts as zero here.
+    const empty = [...main.querySelectorAll('.aRv, .aRu, .qd, td.TC')].some(el => shown(el) &&
       /^(Your inbox is empty\.?|No new mail!|No conversations in Inbox\.?|A sua caixa de entrada est[áa] vazia\.?|Nenhuma conversa na caixa de entrada\.?)$/i.test(el.textContent.trim()));
     if (empty) return { available: true, count: 0, observedAt: Date.now() };
     return unavailable('unreadable');

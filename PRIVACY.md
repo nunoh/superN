@@ -34,7 +34,7 @@ Zero is off unless you enter the address of your own Zero dashboard in SuperN
 settings. With no address set, SuperN runs no Zero code on any page and sends
 nothing. When you choose Connect SuperN on that dashboard, SuperN sends only
 the number of Gmail Inbox conversations, the number of normal-window tabs
-(excluding the first three pinned tabs), availability, and timestamps to that
+(excluding the first three pinned tabs and new-tab pages), availability, and timestamps to that
 address only. Gmail is read from the Inbox pagination already displayed in
 your logged-in tab. Message contents, account addresses, tab URLs and titles,
 and private-window activity are never included. No Google OAuth credentials or

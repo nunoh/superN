@@ -29,14 +29,26 @@ test('Missing, approximate, invalid, hidden, and other views are unavailable', a
 test('Only an explicit empty Inbox becomes zero', async () => {
   assert.equal((await reading({range:'',empty:'Your inbox is empty.'})).count,0);
   assert.equal((await reading({range:'',empty:''})).available,false);
+  assert.equal((await reading({range:'',empty:'No new mail!'})).count,0);
+  assert.equal((await reading({range:'',empty:"Woohoo! You've read all the messages in your inbox."})).available,false);
 });
 test('Three pinned tabs globally, extra pinned tabs count, private tabs excluded', () => {
   const source = readFileSync(new URL('../background.js', import.meta.url),'utf8');
-  const fn = source.slice(source.indexOf('function zeroTabCount('), source.indexOf('\nfunction zeroSync()'));
+  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync()'));
   const context = {}; vm.runInNewContext(fn,context);
   assert.equal(context.zeroTabCount([{pinned:true},{pinned:true},{pinned:true},{pinned:true},{pinned:false},{incognito:true}]),2);
   assert.equal(context.zeroTabCount([{pinned:true},{pinned:false}]),1);
   assert.equal(context.zeroTabCount([]),0);
+});
+test('New-tab pages showing Zero or about:newtab are not counted', () => {
+  const source = readFileSync(new URL('../background.js', import.meta.url),'utf8');
+  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync()'));
+  const context = {}; vm.runInNewContext(fn,context);
+  const o = 'https://zero.nh';
+  assert.equal(context.zeroTabCount([{pinned:true},{pinned:true},{pinned:true},{url:o+'/'},{url:'about:newtab'},{url:'about:home'},{url:'https://a.test/'}],o),1);
+  assert.equal(context.zeroTabCount([{url:'https://zero.nh.evil.test/'}],o),1);
+  const n = 'moz-extension://abc/newtab/newtab.html';
+  assert.equal(context.zeroTabCount([{pinned:true},{pinned:true},{url:n},{url:n+'#x'}],o,n),0);
 });
 
 test('Unread first adds both sections, including explicit empty unread section', async () => {
