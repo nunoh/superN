@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Zero gets counts at most once a minute. Tab changes, Gmail page changes and background wake-ups no longer send extra reports.
+
 ## 2026-12-06 (v0.14.0)
 
 - The new-tab page no longer shows an Options button in the corner. Open settings from the toolbar button or the `open-options` shortcut (`Alt+Shift+N`; `Ctrl+Shift+N` on Mac).

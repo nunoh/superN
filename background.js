@@ -517,8 +517,9 @@ browser.commands.onCommand.addListener(async (name) => {
 // content script is registered and nothing is scheduled or sent.
 // ---------------------------------------------------------------------------
 const ZERO_ALARM = 'supern-zero-refresh';
+// Just under the one-minute alarm, so a slightly early alarm still sends.
+const ZERO_MIN_GAP_MS = 50_000;
 const ZERO_SCRIPT_IDS = ['supern-zero-bridge', 'supern-zero-gmail'];
-let zeroTimer;
 let zeroQueue = Promise.resolve();
 let zeroScriptsQueue = Promise.resolve();
 
@@ -586,11 +587,6 @@ async function zeroDisconnect() {
   await browser.alarms.clear(ZERO_ALARM);
 }
 
-function zeroSchedule() {
-  clearTimeout(zeroTimer);
-  zeroTimer = setTimeout(() => zeroSync().catch(() => {}), 800);
-}
-
 async function zeroMessage(msg, sender) {
   if (sender.tab?.incognito || IS_PRIVATE_CONTEXT) return { ok: false };
   if (msg.type === 'supern-zero-pair') {
@@ -604,11 +600,7 @@ async function zeroMessage(msg, sender) {
     }
     await browser.storage.local.set({ zeroConnection: { token: msg.token, origin } });
     await browser.alarms.create(ZERO_ALARM, { periodInMinutes: 1 });
-    return { ok: await zeroSync() };
-  }
-  if (msg.type === 'supern-zero-gmail-changed') {
-    if (!sender.tab || new URL(sender.url || sender.tab.url).origin !== 'https://mail.google.com') return;
-    zeroSchedule();
+    return { ok: await zeroSync({ force: true }) };
   }
 }
 
@@ -626,14 +618,18 @@ function zeroTabCount(tabs, origin, newTabUrl) {
 }
 
 
-function zeroSync() {
+// Every wake of the background page calls this, so the last send time comes from
+// storage. `force` is for pairing, which must report at once.
+function zeroSync({ force = false } = {}) {
   // A suspended/restarted background can reconstruct everything from storage.
   zeroQueue = zeroQueue.catch(() => {}).then(async () => {
     if (IS_PRIVATE_CONTEXT) return false;
-    const { zeroConnection, zeroOrigin } = await browser.storage.local.get(['zeroConnection', 'zeroOrigin']);
+    const { zeroConnection, zeroOrigin, zeroStatus } = await browser.storage.local.get(['zeroConnection', 'zeroOrigin', 'zeroStatus']);
     const origin = zeroNormalizeOrigin(zeroOrigin);
     // The token is only valid for the dashboard that issued it.
     if (!origin || !zeroConnection?.token || zeroConnection.origin !== origin) return false;
+    const age = Date.now() - (zeroStatus?.updatedAt ?? 0);
+    if (!force && age >= 0 && age < ZERO_MIN_GAP_MS) return zeroStatus.ok;
     const permissions = await browser.permissions.getAll();
     if (permissions.data_collection && !['browsingActivity', 'websiteContent'].every(p => permissions.data_collection.includes(p))) return false;
     const tabs = (await browser.tabs.query({ windowType: 'normal' })).filter(tab => !tab.incognito);
@@ -662,14 +658,8 @@ function zeroSync() {
   return zeroQueue;
 }
 
-browser.tabs.onCreated.addListener(zeroSchedule);
-browser.tabs.onRemoved.addListener(zeroSchedule);
-browser.tabs.onMoved.addListener(zeroSchedule);
-browser.tabs.onAttached.addListener(zeroSchedule);
-browser.tabs.onDetached.addListener(zeroSchedule);
-browser.tabs.onUpdated.addListener((_id, change) => {
-  if ('pinned' in change || change.status === 'complete' || 'url' in change) zeroSchedule();
-});
+// Counts go out once a minute, never on tab or Gmail changes: Gmail changes its
+// page every few seconds, and each send wrote to storage and woke Zero.
 browser.alarms.onAlarm.addListener(alarm => { if (alarm.name === ZERO_ALARM) zeroSync().catch(() => {}); });
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local' || !changes.zeroOrigin || IS_PRIVATE_CONTEXT) return;
@@ -684,7 +674,8 @@ browser.storage.onChanged.addListener((changes, area) => {
   const { zeroConnection, zeroOrigin } = await browser.storage.local.get(['zeroConnection', 'zeroOrigin']);
   const origin = zeroNormalizeOrigin(zeroOrigin);
   if (zeroConnection?.token && zeroConnection.origin === origin) {
-    await browser.alarms.create(ZERO_ALARM, { periodInMinutes: 1 });
+    // Creating it again would restart the minute on every wake.
+    if (!await browser.alarms.get(ZERO_ALARM)) await browser.alarms.create(ZERO_ALARM, { periodInMinutes: 1 });
     zeroSync().catch(() => {});
   } else if (zeroConnection || !origin) {
     // A pairing from before the address setting, or for another address.

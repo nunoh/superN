@@ -34,7 +34,7 @@ test('Only an explicit empty Inbox becomes zero', async () => {
 });
 test('Three pinned tabs globally, extra pinned tabs count, private tabs excluded', () => {
   const source = readFileSync(new URL('../background.js', import.meta.url),'utf8');
-  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync()'));
+  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync('));
   const context = {}; vm.runInNewContext(fn,context);
   assert.equal(context.zeroTabCount([{pinned:true},{pinned:true},{pinned:true},{pinned:true},{pinned:false},{incognito:true}]),2);
   assert.equal(context.zeroTabCount([{pinned:true},{pinned:false}]),1);
@@ -42,7 +42,7 @@ test('Three pinned tabs globally, extra pinned tabs count, private tabs excluded
 });
 test('New-tab pages showing Zero or about:newtab are not counted', () => {
   const source = readFileSync(new URL('../background.js', import.meta.url),'utf8');
-  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync()'));
+  const fn = source.slice(source.indexOf('// New-tab pages'), source.indexOf('\nfunction zeroSync('));
   const context = {}; vm.runInNewContext(fn,context);
   const o = 'https://zero.nh';
   assert.equal(context.zeroTabCount([{pinned:true},{pinned:true},{pinned:true},{url:o+'/'},{url:'about:newtab'},{url:'about:home'},{url:'https://a.test/'}],o),1);
@@ -56,4 +56,20 @@ test('Unread first adds both sections, including explicit empty unread section',
   assert.equal((await reading({sections:[{name:'Unread',range:'1–2 of 2'},{name:'Everything else',range:'1–3 of 3'}]})).count,5);
   assert.equal((await reading({sections:[{name:'Unread'},{name:'Everything else',range:'1–3 of 3'}]})).available,false);
   assert.equal((await reading({sections:[{name:'Unread',range:'1–3 of 3'},{name:'Everything else',range:'1–3 of 3'}]})).count,6);
+});
+
+test('Reports go out at most once a minute, except when pairing', async () => {
+  const source = readFileSync(new URL('../background.js', import.meta.url),'utf8');
+  const start = source.indexOf('// Zero: opt-in count reporting'), end = source.indexOf('// Counts go out once a minute');
+  const store = {zeroOrigin:'https://zero.test', zeroConnection:{token:'t', origin:'https://zero.test'}};
+  let now = 1_000_000, sent = 0;
+  const context = {IS_PRIVATE_CONTEXT:false, URL, AbortSignal, Date:{now:() => now}, fetch:async () => { sent++; return {ok:true}; },
+    browser:{storage:{local:{get:async () => ({...store}), set:async value => { Object.assign(store, value); }}},
+      permissions:{getAll:async () => ({})}, tabs:{query:async () => []}, runtime:{getURL:path => path}}};
+  vm.runInNewContext(source.slice(start, end) + '\nglobalThis.sync = zeroSync;', context);
+  await Promise.all([context.sync(), context.sync(), context.sync()]);
+  assert.equal(sent,1);
+  now += 30_000; assert.equal(await context.sync(),true); assert.equal(sent,1);
+  await context.sync({force:true}); assert.equal(sent,2);
+  now += 60_000; await context.sync(); assert.equal(sent,3);
 });

@@ -55,11 +55,4 @@
   browser.runtime.onMessage.addListener(message => {
     if (message?.type === 'supern-zero-read-inbox') return Promise.resolve(readInbox());
   });
-  let timer;
-  const changed = () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => browser.runtime.sendMessage({ type: 'supern-zero-gmail-changed' }).catch(() => {}), 1500);
-  };
-  new MutationObserver(changed).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
-  window.addEventListener('hashchange', changed);
 })();
