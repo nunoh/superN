@@ -450,6 +450,7 @@ async function loadShortcuts() {
     "pin-toggle": document.querySelector("#pin-shortcut"),
     "tab-left": document.querySelector("#tab-left-shortcut"),
     "tab-right": document.querySelector("#tab-right-shortcut"),
+    "unload-tab": document.querySelector("#unload-shortcut"),
     "copy-tab-urls": document.querySelector("#copy-urls-shortcut"),
     "recent-1": document.querySelector("#recent-1-shortcut"),
     "recent-2": document.querySelector("#recent-2-shortcut"),

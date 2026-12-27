@@ -449,6 +449,26 @@ async function moveTab(dir) {
 }
 
 // ---------------------------------------------------------------------------
+// Unload the current tab. A browser cannot discard the active tab, so first
+// switch to the most recent other tab. Prefer a loaded one: activating an
+// unloaded tab would load it again. With no other tab, do nothing.
+// ---------------------------------------------------------------------------
+
+async function unloadTab() {
+  const tabs = await browser.tabs.query({ currentWindow: true });
+  const current = tabs.find((t) => t.active);
+  const others = tabs
+    .filter((t) => !t.active && !t.hidden)
+    .sort((a, b) => b.lastAccessed - a.lastAccessed);
+  const target = others.find((t) => !t.discarded) || others[0];
+  if (!current || !target) return;
+  try {
+    await browser.tabs.update(target.id, { active: true });
+    await browser.tabs.discard(current.id);
+  } catch (_) {}
+}
+
+// ---------------------------------------------------------------------------
 // Copy the URLs of all tabs in the current window, one per line, in tab order.
 // They go to the clipboard only and are never stored. The badge shows the
 // count for a moment. Firefox only: a Chromium service worker has no clipboard,
@@ -498,6 +518,9 @@ browser.commands.onCommand.addListener(async (name, tab) => {
       return;
     case "tab-right":
       moveTab(1);
+      return;
+    case "unload-tab":
+      unloadTab();
       return;
     case "copy-tab-urls":
       copyTabUrls(tab);

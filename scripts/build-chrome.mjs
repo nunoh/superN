@@ -57,7 +57,7 @@ manifest.permissions = manifest.permissions.filter((p) => p !== "clipboardWrite"
 // Chrome allows only four commands with suggested keyboard shortcuts. Keep the
 // primary tab-management shortcuts; the remaining commands still appear in
 // chrome://extensions/shortcuts for users who want to assign them manually.
-for (const name of ["recent-1", "recent-2", "dev-reload"]) {
+for (const name of ["unload-tab", "recent-1", "recent-2", "dev-reload"]) {
   delete manifest.commands[name].suggested_key;
 }
 

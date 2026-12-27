@@ -56,6 +56,9 @@ Move the active tab left or right. Replaces [Move Tab Hotkeys](https://addons.mo
 ### 🔁 Most recent tab
 Alternate with your last tab, or jump to the second-most-recent. Sorts by the browser's own `tab.lastAccessed` on demand rather than keeping a queue in memory, so a suspended MV3 service worker can't silently break it. Replaces [Most Recent Tab](https://addons.mozilla.org/en-US/firefox/addon/most-recent-tab/).
 
+### 💤 Unload tab
+Free the memory of the active tab and switch to the most recent loaded one. The tab stays in the tab bar and loads again when you select it.
+
 ### 🎨 Monochrome favicons
 Per-host allowlist. Matching favicons are desaturated to grayscale on a canvas and re-applied whenever the page swaps its icon — so Gmail's unread badge stops shouting at you. Replaces [Favicon Changer](https://addons.mozilla.org/en-US/firefox/addon/favicon-changer/).
 
@@ -95,6 +98,7 @@ Defaults, on Mac. Rebind in Firefox at `about:addons` → ⚙ → *Manage Extens
 | Open settings                 | `Ctrl+Shift+N`              |
 | Pin / unpin tab               | `Ctrl+Shift+P`              |
 | Move tab left / right         | `Ctrl+Shift+Left` / `Right` |
+| Unload current tab            | `Ctrl+Shift+U`              |
 | Copy all tab URLs in window   | `Ctrl+Shift+C` (Firefox)    |
 | Most / second-most recent tab | `Cmd+Shift+1` / `2`         |
 | Reload extension (dev)        | `Ctrl+Shift+R`              |

@@ -15,6 +15,7 @@
 | Pin / unpin tab        | [Pin Unpin Tab](https://addons.mozilla.org/en-US/firefox/addon/pinunpin-tab/)  | Toggle on the active tab                                                                     |
 | Move tab hotkeys       | [Move Tab Hotkeys](https://addons.mozilla.org/en-US/firefox/addon/move-tab-hotkeys/) | Move active tab left / right                                                                 |
 | Most recent tab        | [Most Recent Tab](https://addons.mozilla.org/en-US/firefox/addon/most-recent-tab/) | Per-window alternation; also jump to second-most-recent                                      |
+| Unload tab             | — | Switches to the most recent loaded tab in the window, then discards the old one. No-op with a single tab |
 | Copy tab URLs          | — | Copies the URLs of all tabs in the window, one per line, without new-tab pages. Nothing is stored. Firefox only |
 | Snooze tab             | [Snooze Tabs](https://addons.mozilla.org/en-US/firefox/addon/snooze-tabs-we/)  | Right-click tab → Snooze tab → "Later today (6pm)" or "Tomorrow (9am)"; snoozes a multi-tab selection; survives restart     |
 | Custom new tab         | — | Configurable HTTP/HTTPS URL, embedded by default to keep the address bar empty; optional direct navigation for sites that block embedding. Blank shows a minimal page with a settings link |
@@ -31,6 +32,7 @@ Default keybindings (Mac):
 | Pin / unpin tab         | `Ctrl+Shift+P`      |
 | Move tab left           | `Ctrl+Shift+Left`   |
 | Move tab right          | `Ctrl+Shift+Right`  |
+| Unload current tab      | `Ctrl+Shift+U`      |
 | Copy all tab URLs       | `Ctrl+Shift+C`      |
 | Most recent tab         | `Cmd+Shift+1`       |
 | Second most recent tab  | `Cmd+Shift+2`       |
