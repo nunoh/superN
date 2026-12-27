@@ -1,7 +1,13 @@
 {
   "addons": {
     "supern@nh.local": {
-      "updates": []
+      "updates": [
+        {
+          "version": "0.15.0",
+          "update_link": "https://github.com/nunoh/superN/releases/download/v0.15.0/supern.xpi",
+          "update_hash": "sha256:9f802cc645d07656c1cdead768ce9df4e52c350c89ac4d6fe582cc6a1d907377"
+        }
+      ]
     }
   }
 }
