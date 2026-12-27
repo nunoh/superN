@@ -140,7 +140,7 @@ by itself.
 
 | Command                   | What it does                                              |
 |---------------------------|-----------------------------------------------------------|
-| `pnpm run load`           | Load the working tree as a temporary add-on in the running Firefox (macOS UI scripting, no debugger banner). |
+| `pnpm run load`           | Load the working tree as a temporary add-on in the Firefox you focused last (macOS UI scripting, no debugger banner). |
 | `pnpm run dev`            | Run the extension in a scratch Firefox, reloading on save. |
 | `pnpm run dev:default`    | Load local changes in your actual `default-release` Firefox profile and reload on save; see setup below. |
 | `pnpm run release`        | Bump, changelog, verify, commit, tag, sign, push, GitHub release, `updates.json`, install — the whole release. |
