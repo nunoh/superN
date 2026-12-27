@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-12-27 (v0.15.0)
 
 - Unload the current tab with `Alt+Shift+U` (`Ctrl+Shift+U` on Mac). SuperN switches to the most recent loaded tab, then frees the memory of the old one. The tab stays in the tab bar and loads again when you select it. In Chromium, assign the shortcut manually.
 - Zero gets counts at most once a minute. Tab changes, Gmail page changes and background wake-ups no longer send extra reports.
