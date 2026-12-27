@@ -440,6 +440,7 @@ function loadShortcutHelp() {
   const chromeHelp = document.querySelector("#chrome-shortcut-help");
   if (firefoxHelp) firefoxHelp.hidden = true;
   if (chromeHelp) chromeHelp.hidden = false;
+  for (const el of document.querySelectorAll(".firefox-only")) el.remove();
 }
 
 async function loadShortcuts() {
@@ -449,6 +450,7 @@ async function loadShortcuts() {
     "pin-toggle": document.querySelector("#pin-shortcut"),
     "tab-left": document.querySelector("#tab-left-shortcut"),
     "tab-right": document.querySelector("#tab-right-shortcut"),
+    "copy-tab-urls": document.querySelector("#copy-urls-shortcut"),
     "recent-1": document.querySelector("#recent-1-shortcut"),
     "recent-2": document.querySelector("#recent-2-shortcut"),
     "dev-reload": document.querySelector("#reload-shortcut"),

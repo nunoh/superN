@@ -12,6 +12,9 @@ By default, extension state stays in the browser's local extension storage:
 - pending snoozes (URL, page title, and wake time), until they are opened or
   cancelled.
 
+The copy-tab-URLs shortcut writes the URLs of the current window to the system
+clipboard, only when you press it. SuperN does not store or send them.
+
 SuperN does not persist activity from private browsing windows.
 
 The extension requests site access because its chosen features alter the page:

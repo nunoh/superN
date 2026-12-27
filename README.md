@@ -95,6 +95,7 @@ Defaults, on Mac. Rebind in Firefox at `about:addons` → ⚙ → *Manage Extens
 | Open settings                 | `Ctrl+Shift+N`              |
 | Pin / unpin tab               | `Ctrl+Shift+P`              |
 | Move tab left / right         | `Ctrl+Shift+Left` / `Right` |
+| Copy all tab URLs in window   | `Ctrl+Shift+C` (Firefox)    |
 | Most / second-most recent tab | `Cmd+Shift+1` / `2`         |
 | Reload extension (dev)        | `Ctrl+Shift+R`              |
 

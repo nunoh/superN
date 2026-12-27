@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Zero gets counts at most once a minute. Tab changes, Gmail page changes and background wake-ups no longer send extra reports.
+- Copy the URLs of all tabs in the current window with `Alt+Shift+C` (`Ctrl+Shift+C` on Mac). One URL per line, in tab order, without new-tab pages. The toolbar badge shows the count. Nothing is stored. Firefox only. Adds the `clipboardWrite` permission.
 
 ## 2026-12-06 (v0.14.0)
 

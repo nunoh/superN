@@ -49,6 +49,11 @@ manifest.content_scripts = manifest.content_scripts.map((script) => ({
   js: ["browser-api.js", ...(script.js || [])],
 }));
 
+// Copying tab URLs needs a clipboard in the background, which a Chromium
+// service worker does not have.
+delete manifest.commands["copy-tab-urls"];
+manifest.permissions = manifest.permissions.filter((p) => p !== "clipboardWrite");
+
 // Chrome allows only four commands with suggested keyboard shortcuts. Keep the
 // primary tab-management shortcuts; the remaining commands still appear in
 // chrome://extensions/shortcuts for users who want to assign them manually.

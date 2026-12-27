@@ -449,6 +449,34 @@ async function moveTab(dir) {
 }
 
 // ---------------------------------------------------------------------------
+// Copy the URLs of all tabs in the current window, one per line, in tab order.
+// They go to the clipboard only and are never stored. The badge shows the
+// count for a moment. Firefox only: a Chromium service worker has no clipboard,
+// so scripts/build-chrome.mjs removes the command.
+// ---------------------------------------------------------------------------
+
+async function copyTabUrls(tab) {
+  const newTabUrl = browser.runtime.getURL("newtab/newtab.html");
+  // The command passes the active tab of the window that got the key press.
+  // Without it, use the window focused last.
+  const windowId = tab?.windowId ?? (await browser.windows.getLastFocused()).id;
+  const tabs = await browser.tabs.query({ windowId });
+  const urls = tabs
+    .filter((tab) => tab.url && !zeroIsNewTab(tab, null, newTabUrl))
+    .map((tab) => tab.url);
+  let text = String(urls.length);
+  try {
+    if (urls.length) await navigator.clipboard.writeText(urls.join("\n"));
+  } catch (_) {
+    text = "!";
+  }
+  try {
+    await browser.action.setBadgeText({ text });
+    setTimeout(() => browser.action.setBadgeText({ text: "" }), 2000);
+  } catch (_) {}
+}
+
+// ---------------------------------------------------------------------------
 // Dev-reload: hotkey reloads the extension and refreshes any open tab matching
 // the blocklist so its content script picks up the new code. We can't reload
 // tabs *after* runtime.reload() (this script dies), so we set a flag, reload
@@ -457,7 +485,7 @@ async function moveTab(dir) {
 
 const DEV_RELOAD_PENDING = "__supern_dev_reload_pending";
 
-browser.commands.onCommand.addListener(async (name) => {
+browser.commands.onCommand.addListener(async (name, tab) => {
   switch (name) {
     case "open-options":
       browser.runtime.openOptionsPage();
@@ -470,6 +498,9 @@ browser.commands.onCommand.addListener(async (name) => {
       return;
     case "tab-right":
       moveTab(1);
+      return;
+    case "copy-tab-urls":
+      copyTabUrls(tab);
       return;
     case "recent-1":
       gotoRecent(1);
