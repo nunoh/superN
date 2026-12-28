@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026-12-28 (v0.15.1)
 
 - No changes to the extension. The release script now reads the signing keys from a SOPS-encrypted file.
 
