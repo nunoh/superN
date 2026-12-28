@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- No changes to the extension. The release script now reads the signing keys from a SOPS-encrypted file.
+
 ## 2026-12-27 (v0.15.0)
 
 - Unload the current tab with `Alt+Shift+U` (`Ctrl+Shift+U` on Mac). SuperN switches to the most recent loaded tab, then frees the memory of the old one. The tab stays in the tab bar and loads again when you select it. In Chromium, assign the shortcut manually.

@@ -9,9 +9,9 @@
 // Firefox at updates.json on main, and every entry there links to the signed
 // .xpi attached to that version's GitHub release as supern.xpi.
 //
-// The Infisical domain is deliberately not hardcoded: this repository is
-// public. Put INFISICAL_DOMAIN in .env (gitignored) or the environment. The
-// Infisical CLI prompts for a login itself when the session has expired.
+// The AMO API keys are in a SOPS-encrypted file outside this repository, which
+// is public. Put its path in SOPS_SECRETS_FILE, in .env (gitignored) or the
+// environment. sops finds the age key itself.
 
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -22,7 +22,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 
-const ENV = process.env.INFISICAL_ENV || "prod";
 const CHANNEL = process.env.AMO_CHANNEL || "unlisted";
 const REPO = "nunoh/superN";
 const BRANCH = "main";
@@ -99,18 +98,19 @@ if (CHANNEL === "listed") {
       "        for self-hosted updates, and AMO rejects listed uploads with one.");
 }
 
-const domain = process.env.INFISICAL_DOMAIN;
-if (!domain) {
-  die("INFISICAL_DOMAIN is not set. Add it to .env, e.g.\n" +
-      "  echo 'INFISICAL_DOMAIN=https://infisical.example' >> .env");
+const secretsFile = process.env.SOPS_SECRETS_FILE;
+if (!secretsFile) {
+  die("SOPS_SECRETS_FILE is not set. Add it to .env, e.g.\n" +
+      "  echo 'SOPS_SECRETS_FILE=../private-repo/supern.sops.yaml' >> .env");
 }
 
 if (run("git", ["branch", "--show-current"], { capture: true }) !== BRANCH) {
   die(`releases go out from ${BRANCH}, because updates.json is read from there`);
 }
 
-// Check before anything is committed, so a missing login fails early.
+// Check before anything is committed, so a missing login or key fails early.
 run("gh", ["auth", "status"], { capture: true });
+run("sops", ["decrypt", secretsFile], { capture: true });
 
 if (run("git", ["status", "--porcelain"], { capture: true })) {
   die("working tree is dirty — commit or stash first, so the release ships\n" +
@@ -144,11 +144,7 @@ run("git", ["add", "package.json", "manifest.json", "CHANGELOG.md"]);
 run("git", ["commit", "-m", `chore(release): bump version to ${version}`]);
 run("git", ["tag", `v${version}`]);
 
-// stdio is inherited, so the Infisical CLI can run its own login flow here.
-run("infisical", [
-  "run", `--domain=${domain}`, `--env=${ENV}`, "--path=/", "--silent",
-  "--", "pnpm", "run", "sign:unlisted",
-]);
+run("sops", ["exec-env", secretsFile, "pnpm run sign:unlisted"]);
 
 const signed = signedXpi(version);
 run("git", ["push", "origin", BRANCH, `v${version}`]);

@@ -9,13 +9,13 @@ the signed file attached as `supern.xpi`. Users install from
 <https://github.com/nunoh/superN/releases/latest/download/supern.xpi>.
 
 Run `pnpm run release [patch|minor|major|x.y.z]` from a clean `main`, with
-`gh` logged in and `INFISICAL_DOMAIN` in `.env`. It:
+`gh` logged in and `SOPS_SECRETS_FILE` in `.env`. It:
 
 1. bumps the version in `manifest.json` and `package.json`, and stamps the
    `## Unreleased` CHANGELOG section;
 2. runs `pnpm run verify`;
 3. commits and tags `v<version>`;
-4. signs the unlisted build through Infisical (`pnpm run sign:unlisted`);
+4. signs the unlisted build with the AMO keys from SOPS (`pnpm run sign:unlisted`);
 5. pushes the commit and the tag;
 6. creates the GitHub release `v<version>` with the signed `.xpi` as
    `supern.xpi` and the CHANGELOG section as notes;

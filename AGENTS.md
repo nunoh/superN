@@ -28,13 +28,13 @@ There is no compile step, linter, or test suite — source files ship as-is.
 - `pnpm run release [patch|minor|major|x.y.z]` — the whole release in one
   command: bumps the version in `manifest.json` / `package.json`,
   stamps the `## Unreleased` CHANGELOG section with the
-  version and date, verifies, commits, tags, signs (unlisted) via Infisical,
+  version and date, verifies, commits, tags, signs (unlisted) with the AMO keys from SOPS,
   pushes, creates a GitHub release with the signed file as `supern.xpi`, adds
   the version to `updates.json`, commits and pushes that, then installs the
   signed `.xpi`. Firefox reads `updates.json` on `main` (the manifest's
   `update_url`) to update itself. Refuses to run off `main`, on a dirty tree,
-  without a `gh` login, or without an `## Unreleased` section. Needs `INFISICAL_DOMAIN` in the gitignored `.env` —
-  the domain is kept out of this public repo on purpose.
+  without a `gh` login, or without an `## Unreleased` section. Needs `SOPS_SECRETS_FILE` in the gitignored `.env`:
+  the path of the encrypted keys file, kept out of this public repo on purpose.
 - `pnpm run build:chrome` — build the unpacked Chromium extension in `dist/chrome/`.
 - `pnpm run package:chrome` — build an uploadable Chrome Web Store ZIP in `dist/`.
 - `pnpm run verify` — build both packages and run the Firefox manifest lint.
